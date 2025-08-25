@@ -71,23 +71,76 @@ func GetModJSPath() string {
 	return path
 }
 
+// func ModJSInit() {
+// 	path := GetModJSPath()
+// 	fmt.Println("modjs path:", path)
+// 	// Check if file exists
+// 	if _, err := os.Stat(path); os.IsNotExist(err) {
+// 		// Create parent directories if needed
+// 		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+// 			fmt.Println("Failed to create modjs directory:", err)
+// 			return
+// 		}
+// 		// Write default JSON with JS_ServerURL
+// 		defaultJSON := `{"JS_ServerURL":"https://libr-q0ok.onrender.com",
+// 						"clientType":"client"}`
+// 		if err := os.WriteFile(path, []byte(defaultJSON), 0644); err != nil {
+// 			fmt.Println("Failed to write default modjs.json:", err)
+// 		}
+// 	} else {
+// 		// File exists, check if JS_ServerURL is present and correct
+// 		data, err := os.ReadFile(path)
+// 		if err != nil {
+// 			fmt.Println("Failed to read modjs.json:", err)
+// 			return
+// 		}
+// 		var obj map[string]interface{}
+// 		if err := json.Unmarshal(data, &obj); err != nil {
+// 			fmt.Println("Failed to parse modjs.json:", err)
+// 			return
+// 		}
+// 		const correctURL = "https://libr-q0ok.onrender.com"
+// 		needUpdate := false
+// 		if url, ok := obj["JS_ServerURL"]; !ok || url != correctURL {
+// 			obj["JS_ServerURL"] = correctURL
+// 			needUpdate = true
+// 		}
+// 		if needUpdate {
+// 			newData, err := json.MarshalIndent(obj, "", "  ")
+// 			if err != nil {
+// 				fmt.Println("Failed to marshal updated modjs.json:", err)
+// 				return
+// 			}
+// 			if err := os.WriteFile(path, newData, 0644); err != nil {
+// 				fmt.Println("Failed to update modjs.json:", err)
+// 			}
+// 		}
+// 	}
+// }
+
 func ModJSInit() {
 	path := GetModJSPath()
 	fmt.Println("modjs path:", path)
-	// Check if file exists
+
+	// Default JSON fields
+	const correctURL = "https://libr-q0ok.onrender.com"
+	const defaultClientType = "client"
+
 	if _, err := os.Stat(path); os.IsNotExist(err) {
 		// Create parent directories if needed
 		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 			fmt.Println("Failed to create modjs directory:", err)
 			return
 		}
-		// Write default JSON with JS_ServerURL
-		defaultJSON := `{"JS_ServerURL":"https://libr-q0ok.onrender.com"}`
-		if err := os.WriteFile(path, []byte(defaultJSON), 0644); err != nil {
-			fmt.Println("Failed to write default modjs.json:", err)
+		// Write default JSON
+		defaultJSON := map[string]string{
+			"JS_ServerURL": correctURL,
+			"clientType":   defaultClientType,
 		}
+		data, _ := json.MarshalIndent(defaultJSON, "", "  ")
+		_ = os.WriteFile(path, data, 0644)
 	} else {
-		// File exists, check if JS_ServerURL is present and correct
+		// File exists, check fields
 		data, err := os.ReadFile(path)
 		if err != nil {
 			fmt.Println("Failed to read modjs.json:", err)
@@ -98,21 +151,20 @@ func ModJSInit() {
 			fmt.Println("Failed to parse modjs.json:", err)
 			return
 		}
-		const correctURL = "https://libr-q0ok.onrender.com"
+
 		needUpdate := false
 		if url, ok := obj["JS_ServerURL"]; !ok || url != correctURL {
 			obj["JS_ServerURL"] = correctURL
 			needUpdate = true
 		}
+		if ct, ok := obj["clientType"]; !ok || ct != defaultClientType {
+			obj["clientType"] = defaultClientType
+			needUpdate = true
+		}
+
 		if needUpdate {
-			newData, err := json.MarshalIndent(obj, "", "  ")
-			if err != nil {
-				fmt.Println("Failed to marshal updated modjs.json:", err)
-				return
-			}
-			if err := os.WriteFile(path, newData, 0644); err != nil {
-				fmt.Println("Failed to update modjs.json:", err)
-			}
+			newData, _ := json.MarshalIndent(obj, "", "  ")
+			_ = os.WriteFile(path, newData, 0644)
 		}
 	}
 }
