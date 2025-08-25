@@ -147,7 +147,7 @@ func NewChatPeer(relayMultiAddrList []string) (*ChatPeer, error) {
 		fmt.Println("Running in moderation mode")
 		if JS_API_key == "" {
 			fmt.Println("[DEBUG] Missing JS API key")
-			log.Fatal("Cant get API KEY at peer.go")
+			return nil, fmt.Errorf("missing JS_API_key")
 		}
 		err = connectJSServer()
 		if err != nil {

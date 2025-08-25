@@ -122,7 +122,7 @@ func ModJSInit() {
 	path := GetModJSPath()
 	fmt.Println("modjs path:", path)
 
-	// Default JSON fields
+	// Default JSON fields for first run only
 	const correctURL = "https://libr-q0ok.onrender.com"
 	const defaultClientType = "client"
 
@@ -132,40 +132,23 @@ func ModJSInit() {
 			fmt.Println("Failed to create modjs directory:", err)
 			return
 		}
-		// Write default JSON
+		// Write default JSON (consistent key names)
 		defaultJSON := map[string]string{
 			"JS_ServerURL": correctURL,
-			"clientType":   defaultClientType,
+			"Client_type":  defaultClientType,
 		}
-		data, _ := json.MarshalIndent(defaultJSON, "", "  ")
-		_ = os.WriteFile(path, data, 0644)
-	} else {
-		// File exists, check fields
-		data, err := os.ReadFile(path)
+		data, err := json.MarshalIndent(defaultJSON, "", "  ")
 		if err != nil {
-			fmt.Println("Failed to read modjs.json:", err)
+			fmt.Println("Failed to marshal default modjs.json:", err)
 			return
 		}
-		var obj map[string]interface{}
-		if err := json.Unmarshal(data, &obj); err != nil {
-			fmt.Println("Failed to parse modjs.json:", err)
+		if err := os.WriteFile(path, data, 0644); err != nil {
+			fmt.Println("Failed to write default modjs.json:", err)
 			return
 		}
-
-		needUpdate := false
-		if url, ok := obj["JS_ServerURL"]; !ok || url != correctURL {
-			obj["JS_ServerURL"] = correctURL
-			needUpdate = true
-		}
-		if ct, ok := obj["clientType"]; !ok || ct != defaultClientType {
-			obj["clientType"] = defaultClientType
-			needUpdate = true
-		}
-
-		if needUpdate {
-			newData, _ := json.MarshalIndent(obj, "", "  ")
-			_ = os.WriteFile(path, newData, 0644)
-		}
+	} else {
+		// File exists -> do nothing so user's edits are preserved
+		return
 	}
 }
 
